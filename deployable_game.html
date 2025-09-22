@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberHusky Challenge - Northeastern University</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, rgba(200, 16, 46, 0.12), rgba(0, 0, 0, 0.92));
+            border: 2px solid rgba(200, 16, 46, 0.5);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 50px rgba(200, 16, 46, 0.25);
+            min-width: 300px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 900;
+            background: linear-gradient(45deg, #C8102E, #FFFFFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+
+        .northeastern-brand {
+            color: #C8102E;
+            font-weight: 700;
+        }
+
+        .profile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profile-setup {
+            background: linear-gradient(135deg, #000000, #C8102E);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #C8102E;
+        }
+
+        .profile-setup h2 {
+            color: #FFFFFF;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .profile-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #C8102E;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #FFFFFF;
+            font-size: 1.1em;
+        }
+
+        .avatar-selection {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .avatar-option {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #C8102E;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 2em;
+            transition: all 0.3s;
+        }
+
+        .avatar-option:hover, .avatar-option.selected {
+            border-color: #FFFFFF;
+            background: rgba(200, 16, 46, 0.3);
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #C8102E, #000000);
+            color: #FFFFFF;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 700;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(200, 16, 46, 0.15);
+            border: 1px solid #C8102E;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            margin: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .calendar-container {
+            background: rgba(200, 16, 46, 0.1);
+            border: 2px solid #C8102E;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .calendar-day-header {
+            padding: 12px;
+            background: rgba(200, 16, 46, 0.6);
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .day-card.available {
+            border-color: #C8102E;
+            background: rgba(200, 16, 46, 0.3);
+        }
+
+        .day-card.completed {
+            border-color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .day-card.locked {
+            background: rgba(100, 100, 100, 0.3);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .day-card:not(.locked):hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(200, 16, 46, 0.3);
+        }
+
+        .day-number {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .day-status {
+            font-size: 0.7em;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .challenge-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            margin: 50px auto;
+            background: linear-gradient(135deg, #000000, #C8102E);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #C8102E;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #FFFFFF;
+        }
+
+        .question {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .option {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #C8102E;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: rgba(200, 16, 46, 0.3);
+        }
+
+        .option.selected {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #FFFFFF;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #C8102E, #000000);
+            color: #FFFFFF;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(45deg, #000000, #C8102E);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #FFFFFF;
+        }
+
+        .feedback.incorrect {
+            background: rgba(200, 16, 46, 0.2);
+            border: 2px solid #C8102E;
+        }
+
+        .tip-box {
+            background: rgba(164, 128, 74, 0.2);
+            border-left: 4px solid #A4804A;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .leaderboard {
+            background: rgba(200, 16, 46, 0.15);
+            border: 2px solid #C8102E;
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 25px;
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid #C8102E;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #C8102E, #A4804A);
+            border-radius: 6px;
+            transition: width 0.8s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 5px;
+                padding: 15px;
+                min-width: auto;
+            }
+            
+            .calendar-grid {
+                gap: 5px;
+            }
+            
+            .day-card {
+                height: 60px;
+                padding: 8px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Profile Setup Modal -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-setup">
+            <h2>🐺 Join the Pack!</h2>
+            <p>Create your CyberHusky profile</p>
+            
+            <input type="text" class="profile-input" id="usernameInput" placeholder="Enter your username" maxlength="20">
+            <input type="email" class="profile-input" id="emailInput" placeholder="Northeastern email (optional)">
+            
+            <p style="margin: 20px 0;">Choose your avatar:</p>
+            <div class="avatar-selection">
+                <div class="avatar-option selected" data-avatar="🐺">🐺</div>
+                <div class="avatar-option" data-avatar="🔒">🔒</div>
+                <div class="avatar-option" data-avatar="⚡">⚡</div>
+                <div class="avatar-option" data-avatar="🛡️">🛡️</div>
+                <div class="avatar-option" data-avatar="🎯">🎯</div>
+                <div class="avatar-option" data-avatar="🚀">🚀</div>
+                <div class="avatar-option" data-avatar="💎">💎</div>
+                <div class="avatar-option" data-avatar="🔥">🔥</div>
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">Start My CyberHusky Journey!</button>
+        </div>
+    </div>
+
+    <div class="container" id="gameContainer" style="display: none;">
+        <div class="header">
+            <h1>🐺 CyberHusky Challenge</h1>
+            <p class="subtitle"><span class="northeastern-brand">Northeastern University</span> Cybersecurity Awareness Month</p>
+            <p class="subtitle">October 1-31, 2025 • Become a HOWLIN' HUSKY!</p>
+            
+            <div id="userProfile" style="margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 15px;">
+                <!-- User profile will be populated here -->
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalPoints">0</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completedDays">0</div>
+                <div class="stat-label">Days Completed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="currentStreak">0</div>
+                <div class="stat-label">Current Streak</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="activePlayers">247</div>
+                <div class="stat-label">Active Players</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="calendar-container">
+            <h3 style="text-align: center; margin-bottom: 20px; color: #FFFFFF;">🗓️ October 2025 Challenge Calendar</h3>
+            
+            <div id="gameStatus" style="text-align: center; padding: 15px; background: rgba(200, 16, 46, 0.2); border: 2px solid #C8102E; border-radius: 10px; margin-bottom: 20px;">
+                🎮 PREVIEW MODE: All 31 challenges unlocked for testing • Click any day to try it! 🐺
+            </div>
+            
+            <div class="calendar-header">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Calendar will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard">
+            <h3>🏆 Top HOWLIN' HUSKIES</h3>
+            <div id="leaderboardList">
+                <div class="leaderboard-item">
+                    <span>1. Sarah M. 🔥</span>
+                    <span>2,840 pts</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span>2. Alex R. 🛡️</span>
+                    <span>2,720 pts</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span>3. Jordan K. ⚡</span>
+                    <span>2,650 pts</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span>4. You 🐺</span>
+                    <span id="userScore">0 pts</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Modal -->
+    <div class="challenge-modal" id="challengeModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 id="challengeTitle">Daily Challenge</h2>
+                <p id="challengeDate">October 1, 2025</p>
+            </div>
+            
+            <div id="challengeContent">
+                <!-- Challenge content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        let gameData = {
+            username: '',
+            avatar: '🐺',
+            totalPoints: 0,
+            completedDays: 0,
+            currentStreak: 0,
+            completedChallenges: new Set()
+        };
+
+        // Current challenge tracking
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let currentChallenge = null;
+        let currentDay = 1;
+
+        // Sample challenges
+        const challenges = {
+            1: {
+                title: "Day 1: Welcome, Future CyberHusky! 🐺",
+                questions: [
+                    {
+                        question: "What percentage of cyber attacks start with phishing emails?",
+                        options: ["25%", "50%", "70%", "90%"],
+                        correct: 2,
+                        explanation: "Studies show that 70% of successful cyber attacks begin with phishing emails.",
+                        tip: "💡 Always hover over links before clicking and verify sender addresses."
+                    },
+                    {
+                        question: "What should you do with suspicious emails at Northeastern?",
+                        options: ["Delete immediately", "Forward to IT Security", "Reply asking if real", "Click to investigate"],
+                        correct: 1,
+                        explanation: "Always forward suspicious emails to IT Security for investigation.",
+                        tip: "💡 When in doubt, report it out!"
+                    },
+                    {
+                        question: "Which password is strongest?",
+                        options: ["Password123!", "correct-horse-battery-staple", "MyBirthday1998!", "NortheasternHuskies"],
+                        correct: 1,
+                        explanation: "Long passphrases with random words are strongest.",
+                        tip: "💡 Think passphrase, not password!"
+                    },
+                    {
+                        question: "How often should you change passwords?",
+                        options: ["Weekly", "Only when compromised", "Every 90 days", "Never"],
+                        correct: 1,
+                        explanation: "Modern best practice: change only when compromised, but use strong unique passwords.",
+                        tip: "💡 Focus on strength and uniqueness over frequency."
+                    },
+                    {
+                        question: "Most important cybersecurity habit for students?",
+                        options: ["Using public Wi-Fi", "Enabling multi-factor authentication", "Sharing passwords", "Disabling updates"],
+                        correct: 1,
+                        explanation: "Multi-factor authentication is one of the most effective protections.",
+                        tip: "💡 Enable MFA on all important accounts!"
+                    }
+                ]
+            }
+        };
+
+        // Initialize profile setup
+        function initProfile() {
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        function startGame() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const selectedAvatar = document.querySelector('.avatar-option.selected');
+            
+            if (!username || username.length < 3) {
+                alert('Please enter a username (at least 3 characters)!');
+                return;
+            }
+            
+            gameData.username = username;
+            gameData.avatar = selectedAvatar ? selectedAvatar.dataset.avatar : '🐺';
+            
+            document.getElementById('profileModal').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            
+            setupGame();
+        }
+
+        function setupGame() {
+            // Setup user profile
+            document.getElementById('userProfile').innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+                    <div style="font-size: 2em;">${gameData.avatar}</div>
+                    <div>
+                        <div style="font-size: 1.2em; font-weight: bold;">${gameData.username}</div>
+                        <div>Ready to become a HOWLIN' HUSKY!</div>
+                    </div>
+                </div>
+            `;
+
+            generateCalendar();
+        }
+
+        function generateCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            // Add empty cells for days before October 1st (October 1, 2025 is a Wednesday)
+            for (let i = 0; i < 3; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+            
+            // Generate October days
+            for (let day = 1; day <= 31; day++) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card available'; // All unlocked for preview
+                
+                if (day === 31) {
+                    dayCard.style.background = 'linear-gradient(145deg, #C8102E, #A4804A)';
+                }
+                
+                dayCard.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    <div class="day-status">PREVIEW</div>
+                `;
+                
+                dayCard.addEventListener('click', () => openChallenge(day));
+                grid.appendChild(dayCard);
+            }
+        }
+
+        function openChallenge(day) {
+            currentDay = day;
+            const challenge = challenges[day] || generateChallenge(day);
+            currentChallenge = challenge;
+            
+            document.getElementById('challengeTitle').textContent = challenge.title;
+            document.getElementById('challengeDate').textContent = `October ${day}, 2025`;
+            
+            // Reset challenge state
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            
+            loadQuestion();
+            document.getElementById('challengeModal').style.display = 'block';
+        }
+
+        function generateChallenge(day) {
+            const topics = ["Wi-Fi Security", "Software Updates", "Social Engineering", "Data Protection", "Mobile Security"];
+            const topic = topics[(day - 1) % topics.length];
+            
+            return {
+                title: `Day ${day}: ${topic} 🛡️`,
+                questions: [
+                    {
+                        question: `What's the key to ${topic.toLowerCase()}?`,
+                        options: ["Speed", "Convenience", "Security best practices", "Ignoring warnings"],
+                        correct: 2,
+                        explanation: `Following security best practices is essential for ${topic.toLowerCase()}.`,
+                        tip: "💡 Always prioritize security over convenience!"
+                    }
+                ]
+            };
+        }
+
+        function loadQuestion() {
+            if (!currentChallenge || currentQuestionIndex >= currentChallenge.questions.length) {
+                completeChallenge();
+                return;
+            }
+
+            const question = currentChallenge.questions[currentQuestionIndex];
+            
+            document.getElementById('challengeContent').innerHTML = `
+                <div class="question">
+                    <h3>Question ${currentQuestionIndex + 1} of ${currentChallenge.questions.length}</h3>
+                    <p style="font-size: 1.2em; margin: 15px 0;">${question.question}</p>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(this, ${index})">${option}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                ${question.tip ? `<div class="tip-box">${question.tip}</div>` : ''}
+                
+                <button class="submit-btn" onclick="submitAnswer()">
+                    ${currentQuestionIndex === currentChallenge.questions.length - 1 ? 'Complete Challenge!' : 'Next Question'}
+                </button>
+                <div class="feedback" id="feedback"></div>
+            `;
+        }
+
+        function selectOption(element, index) {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            element.dataset.selected = index;
+        }
+
+        function submitAnswer() {
+            const selectedOptions = document.querySelectorAll('.option.selected');
+            
+            if (selectedOptions.length === 0) {
+                alert('Please select an answer first! 🐺');
+                return;
+            }
+
+            const question = currentChallenge.questions[currentQuestionIndex];
+            const selectedIndex = parseInt(selectedOptions[0].dataset.selected);
+            const isCorrect = selectedIndex === question.correct;
+            const feedback = document.getElementById('feedback');
+
+            if (isCorrect) {
+                correctAnswers++;
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `
+                    <h4>🎉 Correct! 🐺</h4>
+                    <p>${question.explanation}</p>
+                `;
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `
+                    <h4>🐺 Not quite right!</h4>
+                    <p>${question.explanation}</p>
+                `;
+            }
+
+            feedback.style.display = 'block';
+
+            currentQuestionIndex++;
+
+            setTimeout(() => {
+                feedback.style.display = 'none';
+                loadQuestion();
+            }, 2000);
+        }
+
+        function completeChallenge() {
+            const points = correctAnswers * 20;
+            gameData.totalPoints += points;
+            gameData.completedDays++;
+            gameData.completedChallenges.add(currentDay);
+
+            if (correctAnswers === currentChallenge.questions.length) {
+                gameData.currentStreak++;
+                showConfetti();
+            } else {
+                gameData.currentStreak = 0;
+            }
+
+            document.getElementById('challengeContent').innerHTML = `
+                <div style="text-align: center; padding: 30px;">
+                    <h2>🎉 Challenge Complete! 🎉</h2>
+                    <p style="font-size: 1.3em; margin: 15px 0;">You got ${correctAnswers} out of ${currentChallenge.questions.length} correct!</p>
+                    <p style="font-size: 1.2em;"><strong>+${points} points earned!</strong></p>
+                    <p style="margin-top: 20px;">🐺 Great work, CyberHusky! 🐺</p>
+                </div>
+            `;
+
+            updateStats();
+            updateDayCard(currentDay, 'completed');
+        }
+
+        function showConfetti() {
+            // Simple confetti effect
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    top: -10px;
+                    left: ${Math.random() * 100}%;
+                    width: 10px;
+                    height: 10px;
+                    background: ${Math.random() > 0.5 ? '#C8102E' : '#FFFFFF'};
+                    z-index: 3000;
+                    animation: fall ${Math.random() * 2 + 2}s linear forwards;
+                `;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalPoints').textContent = gameData.totalPoints;
+            document.getElementById('completedDays').textContent = gameData.completedDays;
+            document.getElementById('currentStreak').textContent = gameData.currentStreak;
+            document.getElementById('userScore').textContent = gameData.totalPoints + ' pts';
+            
+            const progress = (gameData.completedDays / 31) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateDayCard(day, status) {
+            const cards = document.querySelectorAll('.day-card');
+            const cardIndex = 3 + day - 1; // Account for empty cells
+            
+            if (cards[cardIndex]) {
+                cards[cardIndex].className = `day-card ${status}`;
+                const statusElement = cards[cardIndex].querySelector('.day-status');
+                if (statusElement) {
+                    statusElement.textContent = status === 'completed' ? '✅ DONE' : 'AVAILABLE';
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('challengeModal').style.display = 'none';
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initProfile);
+    </script>
+</body>
+</html>
